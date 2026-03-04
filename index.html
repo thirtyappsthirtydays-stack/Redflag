@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Is it a red flag?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #F2F0EB;
+      font-family: 'DM Mono', monospace;
+      color: #1A1A18;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 24px 100px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes lineGrow {
+      from { transform: scaleX(0); }
+      to   { transform: scaleX(1); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: .3; }
+      50%       { opacity: 1; }
+    }
+
+    .fade-up { animation: fadeUp .5s cubic-bezier(.22,1,.36,1) both; }
+
+    .header { width: 100%; max-width: 440px; padding-top: 52px; }
+    .eyebrow { font-size: 10px; letter-spacing: .2em; color: #9A9690; margin-bottom: 10px; text-transform: uppercase; }
+    h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(32px, 9vw, 48px);
+      font-weight: 400;
+      line-height: .95;
+      letter-spacing: -.02em;
+    }
+    h1 em { font-style: italic; }
+
+    .divider { width: 100%; max-width: 440px; height: 1px; background: #1A1A18; opacity: .1; margin: 28px 0; }
+
+    .form-wrap { width: 100%; max-width: 440px; }
+    .input-label { font-size: 10px; letter-spacing: .12em; color: #9A9690; margin-bottom: 16px; text-transform: uppercase; }
+
+    textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #C8C4BC;
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(20px, 5vw, 28px);
+      color: #1A1A18;
+      padding: 0 0 14px;
+      resize: none;
+      outline: none;
+      caret-color: #1A1A18;
+      line-height: 1.35;
+      min-height: 60px;
+      overflow: hidden;
+      transition: border-color .2s;
+      display: block;
+    }
+    textarea::placeholder { color: #C0BDB5; }
+    textarea:focus { border-bottom-color: #1A1A18; }
+
+    .row { margin-top: 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+
+    button {
+      background: #1A1A18;
+      color: #F2F0EB;
+      border: none;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      padding: 14px 32px;
+      cursor: pointer;
+      transition: opacity .2s, transform .15s;
+    }
+    button:hover  { opacity: .82; }
+    button:active { transform: scale(.98); }
+    button:disabled { opacity: .28; cursor: not-allowed; transform: none; }
+
+    .hint { font-size: 10px; color: #C0BDB5; letter-spacing: .08em; }
+    .err  { font-size: 11px; color: #8B2020; }
+
+    .thinking { display: flex; align-items: center; gap: 10px; }
+    .thinking span { font-size: 12px; color: #9A9690; letter-spacing: .06em; }
+    .dots { display: flex; gap: 4px; }
+    .dot {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: #9A9690;
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+    .dot:nth-child(2) { animation-delay: .2s; }
+    .dot:nth-child(3) { animation-delay: .4s; }
+
+    /* Result */
+    .result-wrap { width: 100%; max-width: 440px; }
+    .quoted {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(16px, 4vw, 20px);
+      color: #9A9690;
+      font-style: italic;
+      line-height: 1.4;
+      margin-bottom: 24px;
+    }
+    .tag {
+      display: inline-block;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: 2px;
+      margin-bottom: 14px;
+    }
+    .score-num {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(56px, 14vw, 72px);
+      font-weight: 400;
+      line-height: 1;
+    }
+    .score-row { display: flex; align-items: baseline; gap: 6px; margin-top: 8px; }
+    .score-of { font-size: 13px; color: #9A9690; }
+    .bar-track { margin-top: 10px; height: 2px; background: #E4E1DA; overflow: hidden; }
+    .bar-fill {
+      height: 100%;
+      transform-origin: left;
+      animation: lineGrow .8s .15s cubic-bezier(.22,1,.36,1) both;
+    }
+    .reason {
+      font-size: 15px;
+      line-height: 1.65;
+      color: #3A3A36;
+      font-family: 'DM Mono', monospace;
+      font-weight: 300;
+      letter-spacing: .01em;
+    }
+    .extra {
+      margin-top: 14px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #9A9690;
+      font-family: 'DM Mono', monospace;
+      font-weight: 300;
+      font-style: italic;
+    }
+    .actions { display: flex; gap: 12px; align-items: center; }
+
+    footer {
+      position: fixed; bottom: 20px; left: 0; right: 0;
+      text-align: center; font-size: 10px; color: #C0BDB5;
+      letter-spacing: .12em; text-transform: uppercase;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="eyebrow">Relationship Intel</div>
+    <h1>Is it a<br /><em>red flag?</em></h1>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Input -->
+  <div class="form-wrap fade-up" id="formWrap">
+    <div class="input-label">What happened?</div>
+    <textarea id="inputText" rows="1" placeholder="They texted 'k.' after I told them about my day…"></textarea>
+    <div class="row">
+      <button id="analyzeBtn" onclick="analyze()">Decide</button>
+      <span class="hint" id="hintText">AI will judge this</span>
+    </div>
+    <div class="err hidden" id="errText">Something went wrong. Try again.</div>
+  </div>
+
+  <!-- Thinking -->
+  <div class="form-wrap hidden" id="thinkingWrap">
+    <div class="thinking">
+      <span>Thinking</span>
+      <div class="dots">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="result-wrap hidden fade-up" id="resultWrap">
+    <p class="quoted" id="quotedText"></p>
+    <span class="tag" id="verdictTag"></span>
+    <div class="score-row">
+      <span class="score-num" id="scoreNum"></span>
+      <span class="score-of">/ 100</span>
+    </div>
+    <div class="bar-track">
+      <div class="bar-fill" id="scoreBar"></div>
+    </div>
+    <div class="divider" style="margin: 28px 0;"></div>
+    <p class="reason" id="reasonText"></p>
+    <p class="extra" id="extraText"></p>
+    <div class="divider" style="margin: 32px 0;"></div>
+    <div class="actions">
+      <button onclick="reset()">Ask again</button>
+      <span class="hint">Screenshot to share</span>
+    </div>
+  </div>
+
+  <footer>Powered by AI. Results may hurt.</footer>
+
+  <script>
+    const textarea = document.getElementById('inputText');
+
+    // Auto-resize textarea
+    textarea.addEventListener('input', () => {
+      textarea.style.height = 'auto';
+      textarea.style.height = textarea.scrollHeight + 'px';
+    });
+
+    // Enter to submit
+    textarea.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); analyze(); }
+    });
+
+    function show(id)  { document.getElementById(id).classList.remove('hidden'); }
+    function hide(id)  { document.getElementById(id).classList.add('hidden'); }
+
+    async function analyze() {
+      const input = textarea.value.trim();
+      if (!input) return;
+
+      hide('formWrap');
+      hide('errText');
+      show('thinkingWrap');
+
+      try {
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'claude-sonnet-4-20250514',
+            max_tokens: 1000,
+            system: `You are a witty, razor-sharp relationship analyst. You decide if something is a red flag or green flag.
+
+Important: Never assume anyone's gender. Use gender-neutral language only — "they/them", "this person", "your partner", etc. Never say "king", "queen", "girl", "guy", "he", "she" or any gendered terms.
+
+Respond ONLY with a JSON object, no markdown, no explanation outside the JSON:
+{
+  "verdict": "red" or "green",
+  "score": number 1-100 (how red or green it is — 100 = maximum red flag, 1 = maximum green flag),
+  "label": short punchy verdict label in 2-4 words (e.g. "Certified Red Flag" or "Actually Decent"),
+  "reason": one sharp, witty sentence explaining the verdict (max 20 words),
+  "extra": one optional extra observation or joke about this behaviour (max 18 words)
+}
+
+Be direct and funny. Don't hedge. Commit to the verdict.`,
+            messages: [{ role: 'user', content: `"${input}"` }]
+          })
+        });
+
+        const data = await res.json();
+        const text = data.content?.[0]?.text ?? '';
+        const clean = text.replace(/```json|```/g, '').trim();
+        const r = JSON.parse(clean);
+
+        const isRed    = r.verdict === 'red';
+        const accent   = isRed ? '#8B2020' : '#2A5C3F';
+        const accentBg = isRed ? '#F9EDEC'  : '#EBF4EF';
+
+        document.getElementById('quotedText').textContent = `"${input}"`;
+
+        const tag = document.getElementById('verdictTag');
+        tag.textContent = (isRed ? '🚩 ' : '✅ ') + r.label;
+        tag.style.background = accentBg;
+        tag.style.color = accent;
+
+        const scoreNum = document.getElementById('scoreNum');
+        scoreNum.textContent = r.score;
+        scoreNum.style.color = accent;
+
+        const bar = document.getElementById('scoreBar');
+        bar.style.width = r.score + '%';
+        bar.style.background = accent;
+
+        document.getElementById('reasonText').textContent = r.reason;
+
+        const extra = document.getElementById('extraText');
+        if (r.extra) { extra.textContent = r.extra; extra.classList.remove('hidden'); }
+        else { extra.classList.add('hidden'); }
+
+        hide('thinkingWrap');
+        show('resultWrap');
+
+      } catch (e) {
+        hide('thinkingWrap');
+        show('formWrap');
+        show('errText');
+      }
+    }
+
+    function reset() {
+      hide('resultWrap');
+      textarea.value = '';
+      textarea.style.height = 'auto';
+      show('formWrap');
+      textarea.focus();
+    }
+  </script>
+</body>
+</html>
